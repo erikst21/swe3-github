@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  UV_CACHE_DIR: ${{ github.workspace }}/.uv-cache
+  UV_COMPILE_BYTECODE: "1"
+  UV_LINK_MODE: copy
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: [self-hosted, linux, docker]
+    container:
+      image: ghcr.io/astral-sh/uv:debian-slim
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Ruff check
+        run: uv run ruff check
+
+      - name: Ruff format check
+        run: uv run ruff format --check
+        continue-on-error: true
+
+  typecheck:
+    name: Typecheck
+    runs-on: [self-hosted, linux, docker]
+    container:
+      image: ghcr.io/astral-sh/uv:debian-slim
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: ty check
+        run: uv run ty check
+
+      - name: ty check report
+        run: uv run ty check --output-format=gitlab > gl-code-quality-report-ty.json || true
+
+      - name: Upload ty report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ty-report
+          path: gl-code-quality-report-ty.json
+          if-no-files-found: ignore
+
+  test:
+    name: Test
+    runs-on: [self-hosted, linux, docker]
+    container:
+      image: ghcr.io/astral-sh/uv:debian-slim
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run pytest
+        run: uv run pytest
+
+      - name: Run pytest with coverage
+        run: uv run pytest --cov --cov-report=term --cov-report=xml:coverage.xml --junitxml=junit.xml
+
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            junit.xml
+            coverage.xml
+          if-no-files-found: ignore
