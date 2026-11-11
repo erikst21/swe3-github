@@ -29,15 +29,16 @@ def test_divide_by_zero_raises_zero_division_error(calculator: Calculator) -> No
     with pytest.raises(ZeroDivisionError, match="divide by zero"):
         calculator.divide(10, 0)
 
+
 def multiply_cases() -> list[tuple[float, float, float]]:
     return [
-            (1, 2, 2),
-            (2, 5, 10),
-            (3, 6, 18),
-        ]
+        (1, 2, 2),
+        (2, 5, 10),
+        (3, 6, 18),
+    ]
 
-@pytest.mark.parametrize(
-    ("x", "y", "expected"),multiply_cases())
+
+@pytest.mark.parametrize(("x", "y", "expected"), multiply_cases())
 def test_multiply_returns_correct_result(
     calculator: Calculator, x: int, y: int, expected: int
 ) -> None:
@@ -46,12 +47,13 @@ def test_multiply_returns_correct_result(
 
 @pytest.mark.parametrize(
     ("x", "y", "expected"),
-    [pytest.param(1,2,3),
-     pytest.param(-4,-6, -10),
-     pytest.param(-2,2,0),
-     pytest.param(0.1,0.2,0.3),
-     pytest.param(10**30,1,10**30 + 1)
-     ])
-    
-def test_add_returns_sum(calculator: Calculator, x:float, y:float, expected:float):
-    assert calculator.add(x,y) == pytest.approx(expected)
+    [
+        pytest.param(1, 2, 3),
+        pytest.param(-4, -6, -10),
+        pytest.param(-2, 2, 0),
+        pytest.param(0.1, 0.2, 0.3),
+        pytest.param(10**30, 1, 10**30 + 1),
+    ],
+)
+def test_add_returns_sum(calculator: Calculator, x: float, y: float, expected: float):
+    assert calculator.add(x, y) == pytest.approx(expected)
